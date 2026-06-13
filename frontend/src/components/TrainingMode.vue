@@ -14,12 +14,39 @@
           class="bg-green-600 px-4 py-2 rounded hover:bg-green-500 disabled:opacity-50">
           {{ store.isPlaying ? '播放中...' : '🔊 播放音频' }}
         </button>
-        <div class="text-2xl font-mono text-green-400">{{ MORSE_TABLE[store.quizChar] }}</div>
-        <input v-model="store.userAnswer" @keyup.enter="store.checkAnswer()"
-          class="bg-gray-800 rounded px-4 py-2 text-center text-xl w-48" placeholder="输入莫尔斯码" />
-        <button @click="store.checkAnswer()" class="bg-amber-500 text-black px-6 py-2 rounded hover:bg-amber-400">
-          确认
-        </button>
+        <template v-if="!store.showResult">
+          <div class="text-2xl font-mono text-green-400">{{ MORSE_TABLE[store.quizChar] }}</div>
+          <input v-model="store.userAnswer" @keyup.enter="store.checkAnswer()"
+            class="bg-gray-800 rounded px-4 py-2 text-center text-xl w-48" placeholder="输入莫尔斯码" />
+          <button @click="store.checkAnswer()" class="bg-amber-500 text-black px-6 py-2 rounded hover:bg-amber-400">
+            确认
+          </button>
+        </template>
+        <template v-else>
+          <div class="text-center p-4 rounded-lg w-full"
+            :class="store.lastAnswerCorrect ? 'bg-green-900/50 border-2 border-green-500' : 'bg-red-900/50 border-2 border-red-500'">
+            <div class="text-3xl font-bold mb-2"
+              :class="store.lastAnswerCorrect ? 'text-green-400' : 'text-red-400'">
+              {{ store.lastAnswerCorrect ? '✓ 回答正确！' : '✗ 回答错误' }}
+            </div>
+            <div class="text-gray-300">
+              正确答案：<span class="font-mono text-amber-300 text-xl">{{ store.lastCorrectAnswer }}</span>
+            </div>
+            <div class="text-gray-400 text-sm mt-1">
+              你的答案：<span class="font-mono">{{ store.userAnswer || '(空)' }}</span>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <button @click="store.replayCurrentQuiz()" :disabled="store.isPlaying"
+              class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-500 disabled:opacity-50">
+              {{ store.isPlaying ? '播放中...' : '🔊 重听' }}
+            </button>
+            <button @click="store.continueToNextQuiz()"
+              class="bg-amber-500 text-black px-6 py-2 rounded hover:bg-amber-400">
+              下一题 →
+            </button>
+          </div>
+        </template>
       </div>
     </div>
 

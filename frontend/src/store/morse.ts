@@ -16,6 +16,9 @@ export const useMorseStore = defineStore('morse', () => {
   const userAnswer = ref('')
   const score = ref({ correct: 0, total: 0 })
   const isPlaying = ref(false)
+  const showResult = ref(false)
+  const lastAnswerCorrect = ref(false)
+  const lastCorrectAnswer = ref('')
   let audioCtx: AudioContext | null = null
   let currentOscillator: OscillatorNode | null = null
 
@@ -72,6 +75,7 @@ export const useMorseStore = defineStore('morse', () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
     quizChar.value = chars[Math.floor(Math.random() * chars.length)]
     userAnswer.value = ''
+    showResult.value = false
   }
 
   function checkAnswer() {
@@ -82,7 +86,19 @@ export const useMorseStore = defineStore('morse', () => {
       id: Date.now(), input: quizChar.value, output: userAnswer.value,
       correct, timestamp: Date.now()
     })
+    lastAnswerCorrect.value = correct
+    lastCorrectAnswer.value = MORSE_TABLE[quizChar.value]
+    showResult.value = true
+  }
+
+  function continueToNextQuiz() {
     generateQuiz()
+  }
+
+  async function replayCurrentQuiz() {
+    showResult.value = false
+    userAnswer.value = ''
+    await playMorse(MORSE_TABLE[quizChar.value])
   }
 
   function resetScore() {
@@ -93,7 +109,8 @@ export const useMorseStore = defineStore('morse', () => {
   return {
     inputText, morseOutput, decodedText, wpm, frequency, volume,
     trainMode, history, quizChar, userAnswer, score, isPlaying,
+    showResult, lastAnswerCorrect, lastCorrectAnswer,
     dotDuration, encode, decode, playMorse, playTone,
-    generateQuiz, checkAnswer, resetScore
+    generateQuiz, checkAnswer, resetScore, continueToNextQuiz, replayCurrentQuiz
   }
 })
